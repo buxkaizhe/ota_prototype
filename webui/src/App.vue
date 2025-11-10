@@ -20,6 +20,16 @@
       <button @click="getDeviceInfo">Get Device Info</button>
     </div>
 
+    <div class="card">
+      <h2>🔄 OTA Update</h2>
+      <button @click="checkForUpdate" class="update-button">
+        Check for Updates
+      </button>
+      <div v-if="updateStatus" class="update-status" :class="updateStatusClass">
+        {{ updateStatus }}
+      </div>
+    </div>
+
     <div v-if="bridgeMessages.length > 0" class="messages">
       <h3>Bridge Messages:</h3>
       <ul>
@@ -36,6 +46,8 @@ import { ref, onMounted, onUnmounted } from "vue";
 
 const lastScanResult = ref<string>("");
 const bridgeMessages = ref<string[]>([]);
+const updateStatus = ref<string>("");
+const updateStatusClass = ref<string>("");
 
 const activateScanner = () => {
   if (window.NativeBridgeChannel) {
@@ -85,6 +97,36 @@ const getDeviceInfo = () => {
       console.error("Failed to call native bridge:", error);
     }
   } else {
+    console.warn("NativeBridgeChannel not available");
+  }
+};
+
+const checkForUpdate = () => {
+  if (window.NativeBridgeChannel) {
+    try {
+      updateStatus.value = "⏳ Checking for updates...";
+      updateStatusClass.value = "checking";
+
+      const message = JSON.stringify({
+        type: "checkUpdate",
+      });
+      window.NativeBridgeChannel.postMessage(message);
+      addBridgeMessage("Sent: Check for update request");
+
+      // Simulate checking (will be replaced by actual Flutter response)
+      setTimeout(() => {
+        updateStatus.value =
+          "✅ Update check initiated! Watch the app restart.";
+        updateStatusClass.value = "success";
+      }, 1000);
+    } catch (error) {
+      console.error("Failed to call native bridge:", error);
+      updateStatus.value = "❌ Error checking for updates";
+      updateStatusClass.value = "error";
+    }
+  } else {
+    updateStatus.value = "❌ Native bridge not available";
+    updateStatusClass.value = "error";
     console.warn("NativeBridgeChannel not available");
   }
 };
@@ -149,6 +191,71 @@ onUnmounted(() => {
 .scanner-button:hover {
   background-color: #359268;
   border-color: #42b883;
+}
+
+.update-button {
+  font-size: 1.1em;
+  padding: 0.8em 1.8em;
+  background: linear-gradient(135deg, #7b2ff7 0%, #f107a3 100%);
+  color: white;
+  border: none;
+  font-weight: 600;
+}
+
+.update-button:hover {
+  background: linear-gradient(135deg, #6a1fd6 0%, #d10692 100%);
+  box-shadow: 0 6px 20px rgba(123, 47, 247, 0.5);
+  transform: translateY(-2px);
+}
+
+.update-status {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 6px;
+  font-weight: 500;
+  text-align: center;
+  animation: fadeIn 0.3s ease;
+}
+
+.update-status.checking {
+  background: linear-gradient(
+    135deg,
+    rgba(0, 212, 255, 0.2) 0%,
+    rgba(123, 47, 247, 0.2) 100%
+  );
+  border: 1px solid #00d4ff;
+  color: #00d4ff;
+}
+
+.update-status.success {
+  background: linear-gradient(
+    135deg,
+    rgba(66, 184, 131, 0.2) 0%,
+    rgba(0, 212, 255, 0.2) 100%
+  );
+  border: 1px solid #42b883;
+  color: #42b883;
+}
+
+.update-status.error {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 82, 82, 0.2) 0%,
+    rgba(247, 47, 123, 0.2) 100%
+  );
+  border: 1px solid #ff5252;
+  color: #ff5252;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 button {

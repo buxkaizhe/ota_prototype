@@ -2,16 +2,19 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'ota_service.dart';
 
 class NativeBridge {
   final WebViewController controller;
   final BuildContext context;
   final Function onScanRequested;
+  final Function? onUpdateRequested;
 
   NativeBridge({
     required this.controller,
     required this.context,
     required this.onScanRequested,
+    this.onUpdateRequested,
   });
 
   /// Handle messages from JavaScript
@@ -31,6 +34,9 @@ class NativeBridge {
           break;
         case 'getDeviceInfo':
           _handleGetDeviceInfo();
+          break;
+        case 'checkUpdate':
+          _handleCheckUpdate();
           break;
         default:
           debugPrint('Unknown message type: $type');
@@ -77,23 +83,40 @@ class NativeBridge {
       'locale': Platform.localeName,
     };
 
-    controller.runJavaScript(
-      "window.onFlutterMessage(${jsonEncode({
-            'type': 'result',
-            'data': deviceInfo
-          })});",
-    );
+    try {
+      controller.runJavaScript(
+        "window.onFlutterMessage && window.onFlutterMessage(${jsonEncode({
+              'type': 'result',
+              'data': deviceInfo
+            })});",
+      );
+    } catch (e) {
+      debugPrint('Error sending device info to JavaScript: $e');
+    }
+  }
+
+  void _handleCheckUpdate() {
+    debugPrint('Update check requested from WebView');
+
+    // Trigger update check via callback
+    if (onUpdateRequested != null) {
+      onUpdateRequested!();
+    }
   }
 
   /// Send a message to JavaScript
   void sendToJS(String type, dynamic data) {
-    final message = jsonEncode({
-      'type': type,
-      'data': data,
-    });
+    try {
+      final message = jsonEncode({
+        'type': type,
+        'data': data,
+      });
 
-    controller.runJavaScript(
-      "window.onFlutterMessage($message);",
-    );
+      controller.runJavaScript(
+        "window.onFlutterMessage && window.onFlutterMessage($message);",
+      );
+    } catch (e) {
+      debugPrint('Error sending message to JavaScript: $e');
+    }
   }
 }

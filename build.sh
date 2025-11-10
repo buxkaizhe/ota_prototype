@@ -14,22 +14,7 @@ echo "📦 Building VueJS Web App..."
 cd webui
 pnpm install
 pnpm run build
-
-# Create version.json
-echo ""
-echo "📝 Creating version.json..."
-VERSION=$(date +"%Y.%m.%d.%H%M")
-cat > dist/version.json <<EOF
-{
-  "version": "$VERSION",
-  "timestamp": "$(date -u +"%Y-%m-%dT%H:%M:%S.000Z")",
-  "files": [
-    "index.html",
-    "assets/index.css",
-    "assets/index.js"
-  ]
-}
-EOF
+sh ./generate-version.sh
 
 echo "✅ VueJS app built successfully!"
 cd ..

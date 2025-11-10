@@ -8,15 +8,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 class OTAService {
   static const String _versionKey = 'webui_version';
   static const String _updateUrlBase =
-      'http://10.0.2.2:3000'; // Android emulator localhost
+      'https://20757db8d7e9.ngrok-free.app'; // Android emulator localhost
 
   // For iOS simulator use: http://localhost:3000
   // For physical devices use your computer's IP: http://192.168.x.x:3000
 
   String get updateUrlBase {
-    if (Platform.isIOS) {
-      return 'http://192.168.0.53:3000';
-    }
+    // if (Platform.isIOS) {
+    //   return 'http://192.168.0.53:3000';
+    // }
     return _updateUrlBase;
   }
 
